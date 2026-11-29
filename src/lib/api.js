@@ -80,3 +80,42 @@ export  async function getRemainingTargets(gameSessionId) {
 
     return data
 }
+
+export async function creatUser(userDetails) {
+    console.log("Create user details: ", userDetails)
+
+    const response = await fetch(`${API_URL}/api/user/createUser`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(userDetails)
+    })
+
+    console.log("Create user response: ",response)
+
+    if (!response.ok) {
+        throw new Error(`Failed to create User: ${response.status}`)
+    }
+    return await response.json();
+}
+
+export async function loginUser(userDetails) {
+    console.log("Login user credentials :", userDetails);
+
+    const response = await(fetch(`${API_URL}/api/user/loginUser`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(userDetails)
+
+    }))
+    
+    console.log("Create user response: ", response)
+
+    if (!response.ok) {
+        throw new Error(`Failed to create User: ${response.status}`);
+    }
+    return await response.json();
+}
