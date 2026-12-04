@@ -101,7 +101,7 @@ export async function creatUser(userDetails) {
 }
 
 export async function loginUser(userDetails) {
-    console.log("Login user credentials :", userDetails);
+    console.log("Login api user credentials :", userDetails);
 
     const response = await(fetch(`${API_URL}/api/user/loginUser`, {
         method: "POST",
@@ -112,10 +112,12 @@ export async function loginUser(userDetails) {
 
     }))
     
-    console.log("Create user response: ", response)
+    const data = await response.json()
+
+    console.log("Login user response: ", data)
 
     if (!response.ok) {
-        throw new Error(`Failed to create User: ${response.status}`);
+        throw new Error(data.message || "Login Failed");
     }
-    return await response.json();
+    return await data;
 }

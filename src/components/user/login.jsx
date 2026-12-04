@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {loginUser} from "../../lib/api.js"
+import { useNavigate } from 'react-router-dom';
 
  function Login() {
+    const navigate = useNavigate()
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -16,7 +18,16 @@ import {loginUser} from "../../lib/api.js"
     console.log("Login user credentials: ", userDetails)
 
     try {
-        await loginUser(userDetails)
+        const response = await loginUser(userDetails)
+        console.log("Response in Login", response)
+        console.log("Response.ok",response.ok)
+
+        if (!response.ok) {
+            // work on proper feedback
+            console.log("Wrong credentials")
+        } else {
+            navigate("/home")
+        }
     } catch (err) {
         console.error(err);
     }
