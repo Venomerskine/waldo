@@ -8,28 +8,39 @@ import { useNavigate } from 'react-router-dom';
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
-   async function handleUserLogin () {
+    const [error, setError] = useState("")
+    const [loading, setLoading] = useState("")
+
+   async function handleUserLogin (e) {
+    e.preventDefault();
+
+    setError("")
+    setLoading(true)
+
+
     console.log("Logging in user")
 
     const userDetails = {
         email,
         password
     };
+
+
     console.log("Login user credentials: ", userDetails)
 
     try {
         const response = await loginUser(userDetails)
-        console.log("Response in Login", response)
-        console.log("Response.ok",response.ok)
 
-        if (!response.ok) {
-            // work on proper feedback
-            console.log("Wrong credentials")
-        } else {
-            navigate("/home")
-        }
+        console.log("Login Succesful: ", response)
+
+        navigate("/home")
+
     } catch (err) {
-        console.error(err);
+        console.error("Login error: ", err);
+        setError(err.message);
+
+    } finally {
+        setLoading(false)
     }
    };
 
@@ -40,18 +51,22 @@ import { useNavigate } from 'react-router-dom';
         <>
             <div className='login-container'>
                 <h1>Login</h1>
-                <form onSubmit={(e) => {
-                    e.preventDefault();
-                    handleUserLogin()
-                }}>
+
+                <form onSubmit={handleUserLogin}>
+
                     <label> Email : 
                         <input type="email" id='email' required value={email} onChange={(e) => setEmail(e.target.value)}/>
                     </label>
+
                     <label> Password :
                         <input type="password" id='password' required value={password} onChange={(e) => setPassword(e.target.value)}/>
                     </label>
 
-                        <button type="submit">Submit</button>
+                    {error && (
+                        <p className='error-message'>{error}</p>
+                    )}
+
+                        <button type="submit" disabled={loading}>{loading ? "Loggin in ..." :  "login"}</button>
                 </form>
             </div>
         </>
