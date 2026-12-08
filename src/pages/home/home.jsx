@@ -1,7 +1,7 @@
 // import { NavLink } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { getScenes } from '../../lib/api';
-import { startGame } from '../../lib/api';
+import { getScenes, startGame, getUserData } from '../../lib/api';
+// import { startGame } from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -10,6 +10,7 @@ function Home() {
     const navigate = useNavigate();
     const [scenes, setScenes] = useState([])
     const [error, setError] = useState(null);
+    const [userData, setUserData] = useState([])
 
     async function handleStartGame(sceneId) {
         console.log("Starting game for sceneId:", sceneId);
@@ -33,7 +34,16 @@ function Home() {
             .then(setScenes)
             .catch((err) => setError(err.message));
     }, [])
+    
     console.log("Scenes in home page :", scenes)
+    useEffect(() => {
+        getUserData()
+        .then(setUserData)
+        .catch((err) => setError(err.message))
+    }, [])
+
+    console.log("User data in homepage :", userData)
+    
 
     if(error) return <p>Error: {error}</p>
 

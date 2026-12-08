@@ -136,7 +136,7 @@ export async function loginUser(userDetails) {
 
 export async function getUserData() {
 
-    const response = await(fetch(`${API_URL}/api/user/getUserData`, {
+    const response = await(fetch(`${API_URL}/api/user/stats`, {
         credentials: "include"
     }))
 
