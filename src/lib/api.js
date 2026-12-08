@@ -1,7 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
 export async function getScenes() {
-    const response = await fetch(`${API_URL}/api/games/home`);
+    const response = await fetch(`${API_URL}/api/games/home`, {
+        credentials: "include",
+    });
 
     if (!response.ok) {
         throw new Error(`Api request failed: ${response.status}`);
@@ -12,7 +14,9 @@ export async function getScenes() {
 export async function getSceneById(sceneId) {
     // console.log("Scene id in api get scene :", sceneId)
 
-    const response = await fetch(`${API_URL}/api/games/scenes/${sceneId}`);
+    const response = await fetch(`${API_URL}/api/games/scenes/${sceneId}`, {
+        credentials: "include",
+    });
     // console.log("get scene response :", response)
 
     if (!response.ok) {
@@ -32,6 +36,7 @@ export const verifyGuess = async (sceneId,selectionData) => {
             headers: {
                 "Content-Type": "application/json",
             },
+            credentials: "include",
             body: JSON.stringify(selectionData),
         }
     );
@@ -50,6 +55,7 @@ export async function startGame(sceneId) {
     const response = await fetch(`${API_URL}/api/games/scenes/${sceneId}/startGame`,
         {
             method: "POST",
+            credentials: "include",
         }
     )
 
@@ -68,7 +74,9 @@ export async function startGame(sceneId) {
 export  async function getRemainingTargets(gameSessionId) {
     console.log("Game session id in getRemainingTargets :", gameSessionId)
     
-    const response = await fetch(`${API_URL}/api/games/gameSession/${gameSessionId}/remainingTargets`)
+    const response = await fetch(`${API_URL}/api/games/gameSession/${gameSessionId}/remainingTargets`, {
+        credentials: "include",
+    })
 
     console.log("Remaining targets response in api.js:", response)
 
@@ -87,8 +95,10 @@ export async function creatUser(userDetails) {
     const response = await fetch(`${API_URL}/api/user/createUser`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            
         },
+        
         body: JSON.stringify(userDetails)
     })
 
@@ -107,7 +117,9 @@ export async function loginUser(userDetails) {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
+            
         },
+        credentials: "include",
         body: JSON.stringify(userDetails)
 
     }))
@@ -120,4 +132,20 @@ export async function loginUser(userDetails) {
         throw new Error(data.message || "Login Failed");
     }
     return await data;
+}
+
+export async function getUserData() {
+
+    const response = await(fetch(`${API_URL}/api/user/getUserData`, {
+        credentials: "include"
+    }))
+
+    console.log("Get user data response: ", response)
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error("User data not found")
+    }
+    return await data
 }
