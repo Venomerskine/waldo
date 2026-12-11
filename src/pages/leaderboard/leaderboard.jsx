@@ -1,17 +1,35 @@
+
+import { useState, useEffect } from "react";
+import { getLeaderboard } from "../../lib/api";
+
 export default function Leaderboard() {
-  const players = [
-    { rank: 1, name: "Alex", score: 95 },
-    { rank: 2, name: "Sarah", score: 90 },
-    { rank: 3, name: "James", score: 87 },
-    { rank: 4, name: "Lincoln", score: 84 },
-    { rank: 5, name: "Emma", score: 80 },
-    { rank: 6, name: "David", score: 77 },
-    { rank: 7, name: "Olivia", score: 74 },
-    { rank: 8, name: "Daniel", score: 70 },
-  ];
+  const [players, setPlayers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    getLeaderboard()
+      .then(setPlayers)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const getRankDisplay = (rank) => {
+    switch (rank) {
+      case 1:
+        return "🥇";
+      case 2:
+        return "🥈";
+      case 3:
+        return "🥉";
+      default:
+        return `#${rank}`;
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl">
+
       {/* Header */}
       <section className="mb-8 rounded-xl bg-slate-900 p-8 text-center text-white shadow-lg">
         <h1 className="text-4xl font-bold">Leaderboard</h1>
@@ -20,64 +38,71 @@ export default function Leaderboard() {
         </p>
       </section>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-xl bg-white shadow-lg">
-        <table className="w-full">
-          <thead className="bg-slate-800 text-white">
-            <tr>
-              <th className="px-6 py-4 text-left">Rank</th>
-              <th className="px-6 py-4 text-left">Player</th>
-              <th className="px-6 py-4 text-right">High Score</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {players.map((player) => (
-              <tr
-                key={player.rank}
-                className={`border-b last:border-none transition hover:bg-slate-100 ${
-                  player.name === "Lincoln"
-                    ? "bg-blue-50 font-semibold"
-                    : ""
-                }`}
-              >
-                <td className="px-6 py-4">
-                  {player.rank === 1 && "🥇"}
-                  {player.rank === 2 && "🥈"}
-                  {player.rank === 3 && "🥉"}
-                  {player.rank > 3 && `#${player.rank}`}
-                </td>
-
-                <td className="px-6 py-4">{player.name}</td>
-
-                <td className="px-6 py-4 text-right">
-                  {player.score}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Player Summary */}
-      <div className="mt-8 rounded-xl bg-blue-600 p-6 text-white shadow-lg">
-        <h2 className="text-xl font-bold">Your Ranking</h2>
-
-        <div className="mt-4 flex justify-between">
-          <span>Current Rank</span>
-          <span>#4</span>
+      {/* Loading */}
+      {loading && (
+        <div className="py-16 text-center text-slate-500">
+          Loading leaderboard...
         </div>
+      )}
 
-        <div className="mt-2 flex justify-between">
-          <span>High Score</span>
-          <span>84</span>
+      {/* Error */}
+      {error && (
+        <div className="rounded-xl bg-red-50 p-6 text-center text-red-600">
+          Failed to load leaderboard: {error}
         </div>
+      )}
 
-        <div className="mt-2 flex justify-between">
-          <span>Points to Top 3</span>
-          <span>3</span>
+      {/* Leaderboard Table */}
+      {!loading && !error && (
+        <div className="overflow-hidden rounded-xl bg-white shadow-lg">
+
+          {players.length === 0 ? (
+            <div className="py-16 text-center text-slate-500">
+              <p className="text-xl font-semibold">No rankings yet</p>
+              <p className="mt-2 text-sm">
+                Complete a game to appear on the leaderboard.
+              </p>
+            </div>
+          ) : (
+            <table className="w-full">
+
+              <thead className="bg-slate-800 text-white">
+                <tr>
+                  <th className="px-6 py-4 text-left">Rank</th>
+                  <th className="px-6 py-4 text-left">Player</th>
+                  <th className="px-6 py-4 text-right">High Score</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {players.map((player, index) => {
+                  const rank = index + 1;
+
+                  return (
+                      <tr key={player.userId}
+                          className="border-b last:border-none transition hover:bg-slate-50"
+                      >
+                          <td className="px-6 py-4 font-semibold">
+                              {getRankDisplay(rank)}
+                          </td>
+
+                          <td className="px-6 py-4 font-medium text-slate-800">
+                              {player.username}
+                          </td>
+
+                          <td className="px-6 py-4 text-right font-bold text-slate-700 tabular-nums">
+                              {Number(player.score).toLocaleString()}
+                          </td>
+                      </tr>
+                  );
+              })}
+              </tbody>
+
+            </table>
+          )}
         </div>
-      </div>
+      )}
+
     </div>
   );
 }

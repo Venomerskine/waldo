@@ -149,3 +149,18 @@ export async function getUserData() {
     }
     return await data
 }
+
+export async function getLeaderboard() {
+    const response = await(fetch(`${API_URL}/api/user/ranked`, {
+        credentials: "include"
+    }))
+
+    
+    const data = await response.json()
+    console.log("Get Ranked response: ", data)
+
+    if (!response.ok) {
+        throw new Error("User data not found")
+    }
+    return await data.leaderboard
+}
