@@ -10,7 +10,7 @@ function Home() {
     const navigate = useNavigate();
     const [scenes, setScenes] = useState([])
     const [error, setError] = useState(null);
-    const [userData, setUserData] = useState([])
+    const [userData, setUserData] = useState(null)
 
     async function handleStartGame(sceneId) {
         console.log("Starting game for sceneId:", sceneId);
@@ -71,7 +71,7 @@ function Home() {
                     />
 
                     <h2 className="text-center text-xl font-bold">
-                        Wednesday
+                        {userData?.data?.username}
                     </h2>
 
                     <p className="mt-1 text-center text-gray-500" >
@@ -81,27 +81,17 @@ function Home() {
                     <div className="mt-6 space-y-3">
                     <div className="flex justify-between">
                         <span>Games Played</span>
-                        <span className="font-semibold">24</span>
+                        <span className="font-semibold">{userData?.data?.gamesPlayed??0}</span>
                     </div>
                     </div>
 
                     <div className="flex justify-between">
                         <span>High Score</span>
                         <span className="font-semibold text-green-600">
-                            18
+                            {userData?.data?.highScore??0}
                         </span>
                     </div>
 
-                    <div className="flex justify-between">
-                        <span>Current Streak</span>
-                        <span className="font-semibold text-blue-600">
-                            7
-                        </span>
-                    </div>
-
-                    {/* <button className="mt-6 w-full rounded-lg bg-blue-600 py-2 font-medium text-white transition hover:bg-blue-700">
-                        Start Game
-                    </button> */}
                 </aside>
 
                  <div className="grid gap-6 sm:grid-cols-2 lg:col-span-3 xl:grid-cols-3">
