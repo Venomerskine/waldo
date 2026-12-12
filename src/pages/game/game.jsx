@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getSceneById, verifyGuess, getRemainingTargets } from "../../lib/api";
 import CharacterPopup from "../../components/game/characters";
 import ClickFeedback from "../../components/game/clickFeedback";
+import GameCompleted from "../../components/game/gameCompleted";
 
 
 
@@ -27,6 +28,8 @@ function Game() {
   const [error, setError] = useState(null);
   const [characters, setCharacters] = useState([])
   const [loading, setLoading ] = useState(true)
+  const [isGameCompleted, setIsGameCompleted] = useState(false);
+  const [finalScore, setFinalScore] = useState(null);
 
 
   useEffect(() => {
@@ -134,6 +137,11 @@ function Game() {
       // console.log("Result.remaingTargets of verifyGeuss call : ", result.remainingTargets)
       // console.log("Result.status of verifyGeuss call : ", result.status)
 
+      if(result.status === "COMPLETED") {
+        setIsGameCompleted(true);
+        setFinalScore(result.score)
+      }
+
       setFeedback({
         id: Date.now(),
         x: submittedPosition.x,
@@ -185,6 +193,9 @@ function Game() {
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+    {isGameCompleted && (
+      <GameCompleted score={finalScore} />
+    )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-blue-600">
