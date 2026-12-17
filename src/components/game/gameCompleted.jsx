@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-function GameCompleted({ score }) {
+function GameCompleted({ score, isAuthenticated }) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
@@ -28,6 +28,16 @@ function GameCompleted({ score }) {
                         {score?.toLocaleString() ?? "—"}
                     </p>
                 </div>
+                {
+                    isAuthenticated ? (
+                        <p>Your score has been saved</p>
+                    ) : (
+                        <div>
+                            <p>create an account or login to track your score. </p>
+                            <Link to="/">Login or Signup</Link>
+                        </div>
+                    )
+                }
 
                 <Link
                     to="/home"

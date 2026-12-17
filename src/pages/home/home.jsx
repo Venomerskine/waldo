@@ -1,6 +1,6 @@
 // import { NavLink } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { getScenes, startGame, getUserData } from '../../lib/api';
+import { startGame, getHomePageData } from '../../lib/api';
 // import { startGame } from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,6 +11,7 @@ function Home() {
     const [scenes, setScenes] = useState([])
     const [error, setError] = useState(null);
     const [userData, setUserData] = useState(null)
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
 
     async function handleStartGame(sceneId) {
         console.log("Starting game for sceneId:", sceneId);
@@ -20,7 +21,7 @@ function Home() {
             console.log("Start game response data:", data);
             // Navigate to the game page with the sceneId
             navigate(`/game/${sceneId}/${data.gameSessionId}`, {
-                state: { sceneId, gameSessionId: data.gameSessionId },
+                state: { sceneId, gameSessionId: data.gameSessionId, isAuthenticated },
             });
         } catch (error) {
             console.error("Error starting game:", error);
@@ -29,20 +30,42 @@ function Home() {
 
                     
 
-    useEffect(() => {
-        getScenes()
-            .then(setScenes)
-            .catch((err) => setError(err.message));
-    }, [])
+    // useEffect(() => {
+    //     getScenes()
+    //         .then(setScenes)
+    //         .catch((err) => setError(err.message));
+    // }, [])
     
-    console.log("Scenes in home page :", scenes)
-    useEffect(() => {
-        getUserData()
-        .then(setUserData)
-        .catch((err) => setError(err.message))
-    }, [])
+    // console.log("Scenes in home page :", scenes)
 
-    console.log("User data in homepage :", userData)
+    // useEffect(() => {
+    //     getUserData()
+    //     .then(setUserData)
+    //     .catch((err) => setError(err.message))
+    // }, [])
+
+    // console.log("User data in homepage :", userData)
+
+    useEffect(() => {
+        async function fetchData() {
+            try {
+                const { scenesData, userData } = await getHomePageData();
+                setScenes(scenesData);
+                setUserData(userData);
+                setIsAuthenticated(Boolean(userData.data))
+            } catch (err) {
+                setError(err.message);
+            }
+        }
+
+        fetchData();
+    }, []);
+
+    // if (!scenes || !userData) return <p>Loading...</p>
+    // if (error) return <p>Error: {error}</p>
+    // if (!userData || !userData.data) return <p>Loading user data...</p>
+    // if (!userData.data.username) return <p>User data not found</p>
+    // if (!scenes || scenes.length === 0) return <p>No scenes available</p>
     
 
     if(error) return <p>Error: {error}</p>
@@ -63,6 +86,9 @@ function Home() {
 
             {/* content */}
             <section className="grid gap-8 lg:grid-cols-4">
+            {console.log("User data in homepage render:", userData)}
+
+            {userData && userData.data && userData.data.username ?  (
                 <aside className="rounded-xl bg-white p-6 shadow">
                     <img
                         src="/profile1.jpeg"
@@ -93,6 +119,10 @@ function Home() {
                     </div>
 
                 </aside>
+            ) : (
+                <p>User Not logged in</p>
+            )}
+                
 
                  <div className="grid gap-6 sm:grid-cols-2 lg:col-span-3 xl:grid-cols-3">
                     {scenes.map((scene) => (

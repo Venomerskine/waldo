@@ -16,6 +16,8 @@ function Game() {
   // Read session id from url as fallback if not passed in state
   const gameSessionId = location.state?.gameSessionId || new URLSearchParams(location.search).get("gameSessionId")
   // console.log("Game session id in game page :", gameSessionId)
+
+  const isAuthenticated = location.state?.isAuthenticated ?? false;
   
   // console.log("sceneId :",sceneId.characterId)
 
@@ -194,7 +196,10 @@ function Game() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
     {isGameCompleted && (
-      <GameCompleted score={finalScore} />
+      <GameCompleted 
+      score={finalScore}
+      isAuthenticated={isAuthenticated}
+       />
     )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -207,7 +212,7 @@ function Game() {
         </div>
 
         <Link
-          to="/"
+          to="/home"
           className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 transition hover:bg-slate-100"
         >
           Exit scene

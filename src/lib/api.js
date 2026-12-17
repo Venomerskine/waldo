@@ -1,14 +1,83 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
-export async function getScenes() {
-    const response = await fetch(`${API_URL}/api/games/home`, {
-        credentials: "include",
-    });
+// export async function getScenes() {
+//     const response = await fetch(`${API_URL}/api/games/home`, {
+//         credentials: "include",
+//     });
 
-    if (!response.ok) {
-        throw new Error(`Api request failed: ${response.status}`);
+//     if (!response.ok) {
+//         throw new Error(`Api request failed: ${response.status}`);
+//     }
+//     return response.json()
+// }
+
+// export async function getUserData() {
+
+//     const response = await(fetch(`${API_URL}/api/user/stats`, {
+//         credentials: "include"
+//     }))
+
+//     console.log("Get user data response: ", response)
+
+//     const data = await response.json();
+
+//     if (!response.ok) {
+//         throw new Error("User data not found")
+//     }
+//     return await data
+// }
+
+
+// export async function getHomePageData() {
+//     const [scenesResponse, userResponse] = await Promise.all([
+//         fetch(`${API_URL}/api/games/home`, { credentials: "include" }),
+//         fetch(`${API_URL}/api/user/stats`, { credentials: "include" }),
+//     ]);
+
+//     if (!scenesResponse.ok) {
+//         throw new Error(`Api request failed: ${scenesResponse.status}`);
+//     }
+//     if (!userResponse.ok) {
+//         throw new Error(`Api request failed: ${userResponse.status}`);
+//     }
+
+//     const [scenesData, userData] = await Promise.all([
+//         scenesResponse.json(),
+//         userResponse.json(),
+//     ]);
+
+//     return { scenesData, userData };
+// }
+
+export async function getHomePageData() {
+    const results = await Promise.allSettled([
+        fetch(`${API_URL}/api/games/home`, { credentials: "include" }),
+        fetch(`${API_URL}/api/user/stats`, { credentials: "include" }),
+    ]);
+
+    const [scenesResult, userResult] = results;
+    console.log("Scenes result scenes:", scenesResult);
+    console.log("User result:", userResult);
+
+    if (scenesResult.status === "rejected") {
+        throw scenesResult.reason;
     }
-    return response.json()
+
+    const scenesResponse = scenesResult.value;
+
+    if (!scenesResponse.ok) {
+        throw new Error(`Scenes request failed: ${scenesResponse.status}`);
+    }
+
+    const scenesData = await scenesResponse.json();
+
+    let userData = null;
+
+    if (userResult.status === "fulfilled" && userResult.value.ok) {
+        userData = await userResult.value.json();
+    }
+
+    return { scenesData, userData };
 }
 
 export async function getSceneById(sceneId) {
@@ -90,7 +159,7 @@ export  async function getRemainingTargets(gameSessionId) {
 }
 
 export async function creatUser(userDetails) {
-    console.log("Create user details: ", userDetails)
+    console.log("Create user details: ", userDetails.email)
 
     const response = await fetch(`${API_URL}/api/user/createUser`, {
         method: "POST",
@@ -111,7 +180,7 @@ export async function creatUser(userDetails) {
 }
 
 export async function loginUser(userDetails) {
-    console.log("Login api user credentials :", userDetails);
+    console.log("Login api user credentials :", userDetails.email);
 
     const response = await(fetch(`${API_URL}/api/user/loginUser`, {
         method: "POST",
@@ -134,21 +203,7 @@ export async function loginUser(userDetails) {
     return await data;
 }
 
-export async function getUserData() {
 
-    const response = await(fetch(`${API_URL}/api/user/stats`, {
-        credentials: "include"
-    }))
-
-    console.log("Get user data response: ", response)
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error("User data not found")
-    }
-    return await data
-}
 
 export async function getLeaderboard() {
     const response = await(fetch(`${API_URL}/api/user/ranked`, {
