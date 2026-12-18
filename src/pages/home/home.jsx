@@ -20,6 +20,11 @@ function Home() {
             // setGameSessionId(data.gameSessionId);
             console.log("Start game response data:", data);
             // Navigate to the game page with the sceneId
+
+            sessionStorage.setItem(
+                `guestClaim_${data.gameSessionId}`,
+                data.claimToken
+            )
             navigate(`/game/${sceneId}/${data.gameSessionId}`, {
                 state: { sceneId, gameSessionId: data.gameSessionId, isAuthenticated },
             });
