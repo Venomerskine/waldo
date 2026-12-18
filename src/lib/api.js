@@ -167,6 +167,7 @@ export async function creatUser(userDetails) {
             "Content-Type": "application/json",
             
         },
+        credentials: "include",
         
         body: JSON.stringify(userDetails)
     })

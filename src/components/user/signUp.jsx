@@ -1,49 +1,104 @@
+
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import {creatUser} from "../../lib/api.js"
+import { createUser, claimGuestSession } from "../../lib/api.js";
 
- function SignUp() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+function SignUp() {
+    const navigate = useNavigate();
 
-    async function handleCreatUser () {
-        console.log("Creating user");
-        
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    async function handleCreateUser(e) {
+        e.preventDefault();
+
+        setError("");
+        setLoading(true);
 
         const userDetails = {
             email,
             password
-        }
-
-        console.log("userDetails", userDetails)
+        };
 
         try {
-            await creatUser(userDetails)
-        }catch(err){
-            console.error(err)
+            // 1. Create account and automatically authenticate
+            const response = await createUser(userDetails);
+
+            console.log("Account created:", response);
+
+            // 2. Retrieve pending guest session
+            const guestToken = sessionStorage.getItem("guestToken");
+
+            // 3. Claim guest session if one exists
+            if (guestToken) {
+                try {
+                    await claimGuestSession(guestToken);
+
+                    console.log("Guest session successfully claimed");
+
+                    // 4. Remove token only after successful claim
+                    sessionStorage.removeItem("guestToken");
+
+                } catch (claimError) {
+                    console.error("Guest session claim failed:", claimError);
+
+                    // Preserve token for a possible retry
+                }
+            }
+
+            // 5. Navigate home
+            navigate("/home");
+
+        } catch (err) {
+            console.error("Registration error:", err);
+            setError(err.message);
+
+        } finally {
+            setLoading(false);
         }
     }
 
     return (
-        <>
-            <div className='signup-container'>
-                <h1>Sign Up</h1>
-                <form onSubmit={(e) => {
-                    e.preventDefault();
-                    handleCreatUser();
-                }}>
-                    <label> Email : 
-                        <input type="email" id="email" required value={email} onChange={(e) => setEmail(e.target.value)}/>
-                    </label>
-                    <label> Password :                     
-                        <input type="password" id="password" required value={password} onChange={(e) => setPassword(e.target.value)}/>
-                    </label>
+        <div className="signup-container">
+            <h1>Sign Up</h1>
 
-                        <button type="submit">Submit</button>
-                </form>
-            </div>
-        </>
-    )
+            <form onSubmit={handleCreateUser}>
+                <label>
+                    Email:
+                    <input
+                        type="email"
+                        id="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                    />
+                </label>
+
+                <label>
+                    Password:
+                    <input
+                        type="password"
+                        id="password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                    />
+                </label>
+
+                {error && (
+                    <p className="error-message">{error}</p>
+                )}
+
+                <button type="submit" disabled={loading}>
+                    {loading ? "Creating account..." : "Sign Up"}
+                </button>
+            </form>
+        </div>
+    );
 }
 
-export default SignUp
+export default SignUp;
