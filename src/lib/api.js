@@ -219,3 +219,22 @@ export async function getLeaderboard() {
     }
     return await data.leaderboard
 }
+
+export async function claimGuestSession(guestToken) {
+    const response = await fetch(`${API_URL}/api/game/claim`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({guestToken})
+    });
+
+    const data = await response.json();
+
+    if(!response.ok) {
+        throw new Error(data.message || "Failed to claim guest session");
+    }
+
+    return data;
+}
