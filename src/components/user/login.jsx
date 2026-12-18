@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {loginUser} from "../../lib/api.js"
+import {claimGuestSession, loginUser} from "../../lib/api.js"
 import { useNavigate } from 'react-router-dom';
 
  function Login() {
@@ -32,6 +32,20 @@ import { useNavigate } from 'react-router-dom';
         const response = await loginUser(userDetails)
 
         console.log("Login Succesful: ", response)
+
+        const guestToken = sessionStorage.getItem("guestToken");
+
+        if(guestToken) {
+            try {
+                await claimGuestSession(guestToken);
+
+                console.log("Guest session succesfully claimed");
+
+                sessionStorage.removeItem("guestToken");
+            } catch(claimError) {
+                console.error("Guest session claim failed: ", claimError)
+            }
+        }
 
         navigate("/home")
 
