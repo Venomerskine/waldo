@@ -158,7 +158,7 @@ export  async function getRemainingTargets(gameSessionId) {
     return data
 }
 
-export async function creatUser(userDetails) {
+export async function createUser(userDetails) {
     console.log("Create user details: ", userDetails.email)
 
     const response = await fetch(`${API_URL}/api/user/createUser`, {
@@ -222,7 +222,7 @@ export async function getLeaderboard() {
 }
 
 export async function claimGuestSession(guestToken) {
-    const response = await fetch(`${API_URL}/api/game/claim`, {
+    const response = await fetch(`${API_URL}/api/games/claim`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

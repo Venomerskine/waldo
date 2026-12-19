@@ -22,10 +22,7 @@ function Home() {
             // Navigate to the game page with the sceneId
 
             if (data.claimToken) {
-                sessionStorage.setItem(
-                    `guestClaim_${data.gameSessionId}`,
-                    data.claimToken
-                )
+                sessionStorage.setItem("guestToken", data.claimToken)
             }
             navigate(`/game/${sceneId}/${data.gameSessionId}`, {
                 state: { sceneId, gameSessionId: data.gameSessionId, isAuthenticated },
