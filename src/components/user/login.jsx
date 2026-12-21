@@ -44,6 +44,7 @@ import { useNavigate } from 'react-router-dom';
                 sessionStorage.removeItem("guestToken");
             } catch(claimError) {
                 console.error("Guest session claim failed: ", claimError)
+                setError("Failed to claim guest session")
             }
         }
 
