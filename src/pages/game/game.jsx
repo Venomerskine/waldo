@@ -11,10 +11,11 @@ function Game() {
 
 
   const [feedback, setFeedback] = useState(null);
-  const { sceneId }  = useParams()
+  const { sceneId, data:sessionId }  = useParams()
   const location = useLocation()
   // Read session id from url as fallback if not passed in state
-  const gameSessionId = location.state?.gameSessionId || new URLSearchParams(location.search).get("gameSessionId")
+  // const gameSessionId = location.state?.gameSessionId || new URLSearchParams(location.search).get("gameSessionId")
+  const gameSessionId = Number(sessionId) || location.state?.gameSessionId || new URLSearchParams(location.search).get("gameSessionId")
   // console.log("Game session id in game page :", gameSessionId)
 
   const isAuthenticated = location.state?.isAuthenticated ?? false;
