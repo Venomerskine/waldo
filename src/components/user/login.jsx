@@ -26,7 +26,6 @@ import { useNavigate } from 'react-router-dom';
     };
 
 
-    console.log("Login user credentials: ", userDetails)
 
     try {
         const response = await loginUser(userDetails)
