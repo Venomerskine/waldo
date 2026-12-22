@@ -9,12 +9,14 @@ import { useNavigate } from 'react-router-dom';
     const [password, setPassword] = useState('');
 
     const [error, setError] = useState("")
+    const [claimError, setClaimError] = useState("")
     const [loading, setLoading] = useState(false)
 
    async function handleUserLogin (e) {
     e.preventDefault();
 
     setError("")
+    setClaimError("")
     setLoading(true)
 
 
@@ -43,7 +45,7 @@ import { useNavigate } from 'react-router-dom';
                 sessionStorage.removeItem("guestToken");
             } catch(claimError) {
                 console.error("Guest session claim failed: ", claimError)
-                setError("Login successful, but we couldn't claim your guest session. Please try again later.");
+                setClaimError("Login successful, but we couldn't claim your guest session. Please try again later.");
 
                 return;
             }
@@ -82,7 +84,13 @@ import { useNavigate } from 'react-router-dom';
                         <p className='error-message'>{error}</p>
                     )}
 
-                        <button type="submit" disabled={loading}>{loading ? "Loggin in ..." :  "login"}</button>
+                    {claimError && (
+                        <p className='error-message'>{claimError}</p>
+                    )}
+
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Logging in ..." : "Login"}
+                    </button>
                 </form>
             </div>
         </>
