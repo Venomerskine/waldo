@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
     const [password, setPassword] = useState('');
 
     const [error, setError] = useState("")
-    const [loading, setLoading] = useState("")
+    const [loading, setLoading] = useState(false)
 
    async function handleUserLogin (e) {
     e.preventDefault();
@@ -36,14 +36,16 @@ import { useNavigate } from 'react-router-dom';
 
         if(guestToken) {
             try {
-                await claimGuestSession(guestToken);
+                const claimResponse = await claimGuestSession(guestToken);
 
-                console.log("Guest session succesfully claimed");
+                console.log("Guest session succesfully claimed", claimResponse);
 
                 sessionStorage.removeItem("guestToken");
             } catch(claimError) {
                 console.error("Guest session claim failed: ", claimError)
-                setError("Failed to claim guest session")
+                setError("Login successful, but we couldn't claim your guest session. Please try again later.");
+
+                return;
             }
         }
 
