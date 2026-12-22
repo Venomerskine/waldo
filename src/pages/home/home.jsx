@@ -56,7 +56,7 @@ function Home() {
                 const { scenesData, userData } = await getHomePageData();
                 setScenes(scenesData);
                 setUserData(userData);
-                setIsAuthenticated(Boolean(userData.data))
+                setIsAuthenticated(Boolean(userData?.data))
             } catch (err) {
                 setError(err.message);
             }

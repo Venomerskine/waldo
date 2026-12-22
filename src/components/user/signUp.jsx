@@ -36,9 +36,9 @@ function SignUp() {
             // 3. Claim guest session if one exists
             if (guestToken) {
                 try {
-                    await claimGuestSession(guestToken);
+                    const claimResponse = await claimGuestSession(guestToken);
 
-                    console.log("Guest session successfully claimed");
+                    console.log("Guest session successfully claimed", claimResponse);
 
                     // 4. Remove token only after successful claim
                     sessionStorage.removeItem("guestToken");
@@ -46,7 +46,9 @@ function SignUp() {
                 } catch (claimError) {
                     console.error("Guest session claim failed:", claimError);
 
-                    // Preserve token for a possible retry
+                    setError("Your account was created, but we couldn't claim your guest session. Please try again later.");
+
+                    return 
                 }
             }
 
