@@ -153,6 +153,9 @@ export  async function getRemainingTargets(gameSessionId) {
     console.log("Game session id in getRemainingTargets :", gameSessionId)
     
     const response = await fetch(`${API_URL}/api/games/gameSession/${gameSessionId}/remainingTargets`, {
+        headers: {
+            ...getGuestTokenHeaders()
+        },
         credentials: "include",
     })
 
