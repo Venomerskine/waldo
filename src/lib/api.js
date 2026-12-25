@@ -49,6 +49,14 @@ const API_URL = import.meta.env.VITE_API_URL;
 //     return { scenesData, userData };
 // }
 
+ const getGuestTokenHeaders = () => {
+    const guestToken = sessionStorage.getItem("guestToken");
+
+    return guestToken
+        ? { "x-guest-token": guestToken }
+        : {};
+};
+
 export async function getHomePageData() {
     const results = await Promise.allSettled([
         fetch(`${API_URL}/api/games/home`, { credentials: "include" }),
@@ -104,6 +112,7 @@ export const verifyGuess = async (sceneId,selectionData) => {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                ...getGuestTokenHeaders()
             },
             credentials: "include",
             body: JSON.stringify(selectionData),
