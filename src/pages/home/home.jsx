@@ -136,7 +136,7 @@ function Home() {
                         className="overflow-hidden rounded-xl bg-white shadow transition duration-300 hover:-translate-y-2 hover:shadow-xl"
                         >
                         <img
-                            src={`http://localhost:5000${scene.imageUrl}`}
+                            src={`{scene.imageUrl}`}
                             alt={scene.name}
                             className="h-56 w-full object-cover"
                         />
