@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { startGame, getHomePageData } from '../../lib/api';
 // import { startGame } from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
+import { getImageUrl } from '../../lib/api';
 
 
 function Home() {
@@ -136,7 +137,7 @@ function Home() {
                         className="overflow-hidden rounded-xl bg-white shadow transition duration-300 hover:-translate-y-2 hover:shadow-xl"
                         >
                         <img
-                            src={`{scene.imageUrl}`}
+                            src={getImageUrl(scene.imageUrl)}
                             alt={scene.name}
                             className="h-56 w-full object-cover"
                         />
