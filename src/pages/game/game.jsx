@@ -4,6 +4,7 @@ import { getSceneById, verifyGuess, getRemainingTargets } from "../../lib/api";
 import CharacterPopup from "../../components/game/characters";
 import ClickFeedback from "../../components/game/clickFeedback";
 import GameCompleted from "../../components/game/gameCompleted";
+import { getImageUrl } from "../../lib/api";
 
 
 
@@ -225,7 +226,7 @@ function Game() {
         <div className="relative mx-auto flex min-h-[50vh] items-center justify-center overflow-hidden rounded-xl bg-slate-200">
           <div className="relative inline-block">
             <img
-              src={`http://localhost:5000${scene.imageUrl}`}
+              src={getImageUrl(scene.imageUrl)}
               alt={scene.name}
               onClick={handleImageClick}
               className="block max-h-[75vh] w-auto max-w-full cursor-crosshair object-contain"
