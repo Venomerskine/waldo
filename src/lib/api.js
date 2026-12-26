@@ -251,3 +251,9 @@ export async function claimGuestSession(guestToken) {
 
     return data;
 }
+
+export const getImageUrl = (imagePath) => {
+    if (!imagePath) return "";
+
+    return new URL(imagePath, API_URL).toString();
+};
